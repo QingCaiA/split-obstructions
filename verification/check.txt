@@ -1,0 +1,726 @@
+Checking 13 modules and 147 named public proofs
+Python 3.12.14
+PASS certificate regeneration
+Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)
+Checking revision and tracked files for mathlib
+c44e0c8ee63ca166450922a373c7409c5d26b00b
+Checking revision and tracked files for plausible
+77e08eddc486491d7b9e470926b3dbe50319451a
+Checking revision and tracked files for LeanSearchClient
+25078369972d295301f5a1e53c3e5850cf6d9d4c
+Checking revision and tracked files for importGraph
+e6a9f0f5ee3ccf7443a0070f92b62f8db12ae82b
+Checking revision and tracked files for proofwidgets
+c4919189477c3221e6a204008998b0d724f49904
+Checking revision and tracked files for aesop
+5d50b08dedd7d69b3d9b3176e0d58a23af228884
+Checking revision and tracked files for Qq
+fa4f7f15d97591a9cf3aa7724ba371c7fc6dda02
+Checking revision and tracked files for batteries
+f5d04a9c4973d401c8c92500711518f7c656f034
+Checking revision and tracked files for Cli
+02dbd02bc00ec4916e99b04b2245b30200e200d0
+Fresh output directory. LEAN_PATH contains that directory and external builds only.
+lean -j1 -DwarningAsError=true -o $BUILD/SplitNine/Base.olean SplitNine/Base.lean
+lean -j1 -DwarningAsError=true -o $BUILD/SplitNine/Checks.olean SplitNine/Checks.lean
+lean -j1 -DwarningAsError=true -o $BUILD/SplitNine/Data.olean SplitNine/Data.lean
+lean -j1 -DwarningAsError=true -o $BUILD/SplitNine/Peeling.olean SplitNine/Peeling.lean
+lean -j1 -DwarningAsError=true -o $BUILD/SplitNine/Negative.olean SplitNine/Negative.lean
+lean -j1 -DwarningAsError=true -o $BUILD/SplitNine/Cover.olean SplitNine/Cover.lean
+lean -j1 -DwarningAsError=true -o $BUILD/SplitNine/Structure.olean SplitNine/Structure.lean
+lean -j1 -DwarningAsError=true -o $BUILD/SplitNine/Deletion.olean SplitNine/Deletion.lean
+lean -j1 -DwarningAsError=true -o $BUILD/SplitNine/Results.olean SplitNine/Results.lean
+lean -j1 -DwarningAsError=true -o $BUILD/SplitNine/Rings.olean SplitNine/Rings.lean
+lean -j1 -DwarningAsError=true -o $BUILD/SplitNine/RingSpectrum.olean SplitNine/RingSpectrum.lean
+lean -j1 -DwarningAsError=true -o $BUILD/SplitNine/Forbidden.olean SplitNine/Forbidden.lean
+lean -j1 -DwarningAsError=true -o $BUILD/SplitNine.olean SplitNine.lean
+PASS clean build
+lean -j1 -DwarningAsError=true Audit.lean
+def SplitNine.Circuit.{u_1} : {W : Type u_1} → (W → W → Prop) → Finset W → (ℕ → W) → ℕ → Prop :=
+fun {W} G X a n => 3 ≤ n ∧ a n = a 0 ∧ Set.InjOn a ↑(Finset.range n) ∧ ∀ i < n, a i ∈ X ∧ G (a i) (a (i + 1))
+def SplitNine.HasCycle.{u_1} : {W : Type u_1} → (W → W → Prop) → Finset W → Prop :=
+fun {W} G X => ∃ n a, SplitNine.Circuit G X a n
+def SplitNine.Valid.{u_1} : {W : Type u_1} → [inst : DecidableEq W] → Finset W → (W → W → Prop) → Finset W → Prop :=
+fun {W} [DecidableEq W] X G L =>
+  L ⊆ X ∧
+    ¬SplitNine.HasCycle G L ∧
+      ¬SplitNine.HasCycle G (X \ L) ∧
+        ∀ x ∈ L, ∀ a ∈ X \ L, ∀ b ∈ X \ L, ∀ c ∈ X \ L, G x a → G x b → G x c → a = b ∨ a = c ∨ b = c
+def SplitNine.Split.{u_1} : {W : Type u_1} → [inst : DecidableEq W] → Finset W → (W → W → Prop) → Prop :=
+fun {W} [DecidableEq W] X G => ∃ L, SplitNine.Valid X G L
+def SplitNine.DegTwo.{u_1} : {W : Type u_1} → (G : W → W → Prop) → [inst : DecidableRel G] → Finset W → Prop :=
+fun {W} G [DecidableRel G] X => ∀ T ⊆ X, T.Nonempty → ∃ x ∈ T, (Finset.filter (G x) T).card ≤ 2
+@[reducible] def SplitNine.V : Type :=
+Fin 9
+def SplitNine.Adj : ℕ → SplitNine.V → SplitNine.V → Prop :=
+fun g i j => g.testBit (9 * ↑i + ↑j) = true
+def SplitNine.A : ℕ :=
+113558264806715322841662
+def SplitNine.B : ℕ :=
+170171385401895797209710
+def SplitNine.C : ℕ :=
+227116542956940127132190
+def SplitNine.Iso : ℕ → ℕ → Prop :=
+fun g h => ∃ p, ∀ (i j : SplitNine.V), SplitNine.Adj g i j ↔ SplitNine.Adj h (p i) (p j)
+def SplitNine.Matches.{u_1} : {W : Type u_1} → Finset W → (W → W → Prop) → ℕ → Prop :=
+fun {W} X G g =>
+  ∃ f, Set.InjOn f ↑X ∧ (∀ (i : SplitNine.V), ∃ x ∈ X, f x = i) ∧ ∀ x ∈ X, ∀ y ∈ X, G x y ↔ SplitNine.Adj g (f x) (f y)
+def SplitNine.edge : ℕ → ℕ → ℕ :=
+fun i j => 1 <<< (9 * i + j) ||| 1 <<< (9 * j + i)
+def SplitNine.grow : ℕ → ℕ → ℕ → ℕ → ℕ :=
+fun g n i j => g ||| SplitNine.edge n i ||| SplitNine.edge n j
+def SplitNine.digit : ℕ → ℕ → ℕ :=
+fun p i => p >>> (4 * i) &&& 15
+def SplitNine.subMask : ℕ → ℕ → Bool :=
+fun x y => x &&& y == x
+def SplitNine.peel : ℕ → ℕ → ℕ → ℕ → ℕ → Bool :=
+fun g l =>
+  Nat.rec (motive := fun x => ℕ → ℕ → Bool) (fun z x => z == 0) fun x rec z c =>
+    let i := SplitNine.digit c 0;
+    let row := g >>> (9 * i) &&& 511;
+    let r := 511 ^^^ l;
+    let side := if l.testBit i = true then l else r;
+    SplitNine.subMask (row &&& z &&& side) (1 <<< SplitNine.digit c 1) &&
+        (!l.testBit i || SplitNine.subMask (row &&& r) (1 <<< SplitNine.digit c 2 ||| 1 <<< SplitNine.digit c 3)) &&
+      rec (z &&& (511 ^^^ 1 <<< i)) (c >>> 16)
+def SplitNine.positive : ℕ → ℕ → Bool :=
+fun g c => SplitNine.peel g (c &&& 511) 9 511 (c >>> 9)
+def SplitNine.pairs : ℕ → List (ℕ × ℕ) :=
+fun n => List.flatMap (fun j => List.map (fun i => (i, j)) (List.range j)) (List.range n)
+def SplitNine.relabel : ℕ → ℕ → ℕ → ℕ → Bool :=
+fun n g h p =>
+  (List.range n).all fun i =>
+    decide (SplitNine.digit p i < n) &&
+      (List.range n).all fun j =>
+        (i == j || SplitNine.digit p i != SplitNine.digit p j) &&
+          (!g.testBit (9 * i + j) || h.testBit (9 * SplitNine.digit p i + SplitNine.digit p j))
+def SplitNine.terminal : ℕ → ℕ → Bool :=
+fun g c =>
+  if c < 2 ^ 40 then
+    let h :=
+      if (c >>> 36 == 0) = true then SplitNine.A else if (c >>> 36 == 1) = true then SplitNine.B else SplitNine.C;
+    SplitNine.relabel 9 g h c
+  else SplitNine.positive g c
+def SplitNine.fan : ℕ → List ℕ → Bool :=
+fun g cs =>
+  cs.length == (SplitNine.pairs 8).length &&
+    ((SplitNine.pairs 8).zip cs).all fun t => SplitNine.terminal (SplitNine.grow g 8 t.1.1 t.1.2) t.2
+def SplitNine.aligned : {α β : Type} → (α → β → Bool) → List α → List β → Bool :=
+fun {α β} p xs ys => ys.length == xs.length && (xs.zip ys).all fun t => p t.1 t.2
+SplitNine.aligned_sound {α β : Type} {p : α → β → Bool} {xs : List α} {ys : List β}
+  (ok : SplitNine.aligned p xs ys = true) (x : α) : x ∈ xs → ∃ y, p x y = true
+'SplitNine.aligned_sound' depends on axioms: [propext, Quot.sound]
+def SplitNine.link : ℕ → List ℕ → ℕ → ℕ × ℕ → ℕ → Bool :=
+fun k hs g ij c =>
+  let u := SplitNine.grow g k ij.1 ij.2;
+  let t := c >>> 36;
+  if lt : t < hs.length then u == hs[t] || SplitNine.relabel (k + 1) u hs[t] c else false
+def SplitNine.layer : ℕ → List ℕ → List ℕ → List (List ℕ) → Bool :=
+fun k hs gs cs => SplitNine.aligned (fun g => SplitNine.aligned (SplitNine.link k hs g) (SplitNine.pairs k)) gs cs
+def SplitNine.Ready : List ℕ → Prop :=
+fun gs => ∀ g ∈ gs, ∃ cs, SplitNine.fan g cs = true
+SplitNine.combine {xs ys : List ℕ} (a : SplitNine.Ready xs) (b : SplitNine.Ready ys) : SplitNine.Ready (xs ++ ys)
+'SplitNine.combine' depends on axioms: [propext]
+SplitNine.Data.T2 : SplitNine.layer 2 SplitNine.Data.G3 SplitNine.Data.G2 SplitNine.Data.L2 = true
+'SplitNine.Data.T2' depends on axioms: [propext]
+SplitNine.Data.T3 : SplitNine.layer 3 SplitNine.Data.G4 SplitNine.Data.G3 SplitNine.Data.L3 = true
+'SplitNine.Data.T3' depends on axioms: [propext]
+SplitNine.Data.T4 : SplitNine.layer 4 SplitNine.Data.G5 SplitNine.Data.G4 SplitNine.Data.L4 = true
+'SplitNine.Data.T4' depends on axioms: [propext]
+SplitNine.Data.T5 : SplitNine.layer 5 SplitNine.Data.G6 SplitNine.Data.G5 SplitNine.Data.L5 = true
+'SplitNine.Data.T5' depends on axioms: [propext]
+SplitNine.Data.T6 : SplitNine.layer 6 SplitNine.Data.G7 SplitNine.Data.G6 SplitNine.Data.L6 = true
+'SplitNine.Data.T6' depends on axioms: [propext]
+SplitNine.Data.good_batch0 : SplitNine.Ready SplitNine.Data.batch0
+'SplitNine.Data.good_batch0' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch1 : SplitNine.Ready SplitNine.Data.batch1
+'SplitNine.Data.good_batch1' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch2 : SplitNine.Ready SplitNine.Data.batch2
+'SplitNine.Data.good_batch2' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch3 : SplitNine.Ready SplitNine.Data.batch3
+'SplitNine.Data.good_batch3' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch4 : SplitNine.Ready SplitNine.Data.batch4
+'SplitNine.Data.good_batch4' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch5 : SplitNine.Ready SplitNine.Data.batch5
+'SplitNine.Data.good_batch5' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch6 : SplitNine.Ready SplitNine.Data.batch6
+'SplitNine.Data.good_batch6' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch7 : SplitNine.Ready SplitNine.Data.batch7
+'SplitNine.Data.good_batch7' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch8 : SplitNine.Ready SplitNine.Data.batch8
+'SplitNine.Data.good_batch8' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch9 : SplitNine.Ready SplitNine.Data.batch9
+'SplitNine.Data.good_batch9' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch10 : SplitNine.Ready SplitNine.Data.batch10
+'SplitNine.Data.good_batch10' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch11 : SplitNine.Ready SplitNine.Data.batch11
+'SplitNine.Data.good_batch11' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch12 : SplitNine.Ready SplitNine.Data.batch12
+'SplitNine.Data.good_batch12' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch13 : SplitNine.Ready SplitNine.Data.batch13
+'SplitNine.Data.good_batch13' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch14 : SplitNine.Ready SplitNine.Data.batch14
+'SplitNine.Data.good_batch14' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch15 : SplitNine.Ready SplitNine.Data.batch15
+'SplitNine.Data.good_batch15' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch16 : SplitNine.Ready SplitNine.Data.batch16
+'SplitNine.Data.good_batch16' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch17 : SplitNine.Ready SplitNine.Data.batch17
+'SplitNine.Data.good_batch17' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch18 : SplitNine.Ready SplitNine.Data.batch18
+'SplitNine.Data.good_batch18' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch19 : SplitNine.Ready SplitNine.Data.batch19
+'SplitNine.Data.good_batch19' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch20 : SplitNine.Ready SplitNine.Data.batch20
+'SplitNine.Data.good_batch20' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch21 : SplitNine.Ready SplitNine.Data.batch21
+'SplitNine.Data.good_batch21' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch22 : SplitNine.Ready SplitNine.Data.batch22
+'SplitNine.Data.good_batch22' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch23 : SplitNine.Ready SplitNine.Data.batch23
+'SplitNine.Data.good_batch23' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch24 : SplitNine.Ready SplitNine.Data.batch24
+'SplitNine.Data.good_batch24' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch25 : SplitNine.Ready SplitNine.Data.batch25
+'SplitNine.Data.good_batch25' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch26 : SplitNine.Ready SplitNine.Data.batch26
+'SplitNine.Data.good_batch26' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch27 : SplitNine.Ready SplitNine.Data.batch27
+'SplitNine.Data.good_batch27' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch28 : SplitNine.Ready SplitNine.Data.batch28
+'SplitNine.Data.good_batch28' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch29 : SplitNine.Ready SplitNine.Data.batch29
+'SplitNine.Data.good_batch29' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch30 : SplitNine.Ready SplitNine.Data.batch30
+'SplitNine.Data.good_batch30' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.good_batch31 : SplitNine.Ready SplitNine.Data.batch31
+'SplitNine.Data.good_batch31' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.complete : SplitNine.Ready SplitNine.Data.G8
+'SplitNine.Data.complete' depends on axioms: [propext, Quot.sound]
+SplitNine.Data.T7 : SplitNine.layer 7 SplitNine.Data.G8 SplitNine.Data.G7 SplitNine.Data.L7 = true
+'SplitNine.Data.T7' depends on axioms: [propext]
+def SplitNine.Mutual : ℕ → SplitNine.V → SplitNine.V → Prop :=
+fun g i j => SplitNine.Adj g i j ∧ SplitNine.Adj g j i
+SplitNine.cycle_neighbors.{u_1} {W : Type u_1} {G : W → W → Prop} {X : Finset W} (sym : ∀ (x y : W), G x y → G y x)
+  {a : ℕ → W} {n : ℕ} (cy : SplitNine.Circuit G X a n) {i : ℕ} (hi : i < n) :
+  ∃ j < n, ∃ k < n, a j ≠ a k ∧ G (a i) (a j) ∧ G (a i) (a k)
+'SplitNine.cycle_neighbors' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.positive_sound {g c : ℕ} (ok : SplitNine.positive g c = true) :
+  SplitNine.Split Finset.univ (SplitNine.Mutual g)
+'SplitNine.positive_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+def SplitNine.LongCycles.{u_1} : {W : Type u_1} → (W → W → Prop) → Finset W → ℕ → Prop :=
+fun {W} G X k => ∀ (n : ℕ) (a : ℕ → W), SplitNine.Circuit G X a n → k < n
+def SplitNine.TruncatedAt.{u_1} : {W : Type u_1} →
+  [inst : DecidableEq W] → Finset W → (W → W → Prop) → ℕ → ℕ → Finset W → Prop :=
+fun {W} [DecidableEq W] X G k m L =>
+  L ⊆ X ∧
+    SplitNine.LongCycles G L k ∧
+      SplitNine.LongCycles G (X \ L) m ∧
+        ∀ x ∈ L, ∀ a ∈ X \ L, ∀ b ∈ X \ L, ∀ c ∈ X \ L, G x a → G x b → G x c → a = b ∨ a = c ∨ b = c
+def SplitNine.Truncated.{u_1} : {W : Type u_1} → [inst : DecidableEq W] → Finset W → (W → W → Prop) → ℕ → ℕ → Prop :=
+fun {W} [DecidableEq W] X G k m => ∃ L, SplitNine.TruncatedAt X G k m L
+SplitNine.split_truncated.{u_1} {W : Type u_1} [DecidableEq W] {X : Finset W} {G : W → W → Prop}
+  (h : SplitNine.Split X G) (k m : ℕ) : SplitNine.Truncated X G k m
+'SplitNine.split_truncated' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.truncated_mono.{u_1} {W : Type u_1} [DecidableEq W] {X : Finset W} {G : W → W → Prop} {k m j n : ℕ}
+  (h : SplitNine.Truncated X G k m) (jk : j ≤ k) (nm : n ≤ m) : SplitNine.Truncated X G j n
+'SplitNine.truncated_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.truncated_right_small.{u_1} {W : Type u_1} [DecidableEq W] (X : Finset W) (G : W → W → Prop) (k : ℕ) {m : ℕ}
+  (hm : m < 3) : SplitNine.Truncated X G k m
+'SplitNine.truncated_right_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.truncated_pull.{u_1, u_2} {W : Type u_1} [DecidableEq W] {X : Finset W} {G : W → W → Prop} {U : Type u_2}
+  [DecidableEq U] {Y : Finset U} {H : U → U → Prop} (f : W → U) (inj : Set.InjOn f ↑X) (mem : ∀ x ∈ X, f x ∈ Y)
+  (edge : ∀ x ∈ X, ∀ y ∈ X, G x y → H (f x) (f y)) {k m : ℕ} (h : SplitNine.Truncated Y H k m) :
+  SplitNine.Truncated X G k m
+'SplitNine.truncated_pull' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.matches_truncated.{u_1} {W : Type u_1} [DecidableEq W] {X : Finset W} {G : W → W → Prop} {g : ℕ}
+  (e : SplitNine.Matches X G g) (k m : ℕ) :
+  SplitNine.Truncated X G k m ↔ SplitNine.Truncated Finset.univ (SplitNine.Adj g) k m
+'SplitNine.matches_truncated' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.spectrumA (k m : ℕ) : SplitNine.Truncated Finset.univ (SplitNine.Adj SplitNine.A) k m ↔ k < 4 ∨ m < 3
+'SplitNine.spectrumA' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.spectrumB (k m : ℕ) : SplitNine.Truncated Finset.univ (SplitNine.Adj SplitNine.B) k m ↔ k < 3 ∨ m < 3
+'SplitNine.spectrumB' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.spectrumC (k m : ℕ) : SplitNine.Truncated Finset.univ (SplitNine.Adj SplitNine.C) k m ↔ k < 5 ∨ m < 3
+'SplitNine.spectrumC' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.badA : ¬SplitNine.Split Finset.univ (SplitNine.Adj SplitNine.A)
+'SplitNine.badA' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.badB : ¬SplitNine.Split Finset.univ (SplitNine.Adj SplitNine.B)
+'SplitNine.badB' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.badC : ¬SplitNine.Split Finset.univ (SplitNine.Adj SplitNine.C)
+'SplitNine.badC' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.cycle_length.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} {n : ℕ} {a : ℕ → W}
+  (cy : SplitNine.Circuit G X a n) : n ≤ X.card
+'SplitNine.cycle_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.bounded_split.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} [DecidableEq W] :
+  SplitNine.Split X G ↔ SplitNine.Truncated X G X.card X.card
+'SplitNine.bounded_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.split_pull.{u_1, u_2} {W : Type u_1} {X : Finset W} {G : W → W → Prop} [DecidableEq W] {U : Type u_2}
+  [DecidableEq U] {Y : Finset U} {H : U → U → Prop} (f : W → U) (inj : Set.InjOn f ↑X) (mem : ∀ x ∈ X, f x ∈ Y)
+  (pres : ∀ x ∈ X, ∀ y ∈ X, G x y → H (f x) (f y)) (s : SplitNine.Split Y H) : SplitNine.Split X G
+'SplitNine.split_pull' depends on axioms: [propext, Classical.choice, Quot.sound]
+def SplitNine.Fits.{u_1} : {W : Type u_1} → Finset W → (W → W → Prop) → ℕ → ℕ → Prop :=
+fun {W} X G k g => ∃ f, Set.InjOn f ↑X ∧ (∀ x ∈ X, ↑(f x) < k) ∧ ∀ x ∈ X, ∀ y ∈ X, G x y → SplitNine.Adj g (f x) (f y)
+SplitNine.Fits.reindex.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} {g h k p : ℕ} (e : SplitNine.Fits X G k g)
+  (hk : k ≤ 9) (ok : SplitNine.relabel k g h p = true) : SplitNine.Fits X G k h
+'SplitNine.Fits.reindex' depends on axioms: [propext, Quot.sound]
+SplitNine.pair_mem {k i j : ℕ} (a : i < j) (b : j < k) : (i, j) ∈ SplitNine.pairs k
+'SplitNine.pair_mem' depends on axioms: [propext, Quot.sound]
+SplitNine.extend_fits.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} {g k : ℕ} [DecidableEq W] [DecidableRel G]
+  (sym : ∀ (x y : W), G x y → G y x) (loop : ∀ (x : W), ¬G x x) (lo : 2 ≤ k) (hi : k < 9) (x : W)
+  (small : (Finset.filter (G x) X).card ≤ 2) (e : SplitNine.Fits (X.erase x) G k g) :
+  ∃ ij ∈ SplitNine.pairs k, SplitNine.Fits X G (k + 1) (SplitNine.grow g k ij.1 ij.2)
+'SplitNine.extend_fits' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.link_sound.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} {g k : ℕ} {hs : List ℕ} {ij : ℕ × ℕ} {c : ℕ}
+  (hk : k < 9) (e : SplitNine.Fits X G (k + 1) (SplitNine.grow g k ij.1 ij.2))
+  (ok : SplitNine.link k hs g ij c = true) : ∃ h ∈ hs, SplitNine.Fits X G (k + 1) h
+'SplitNine.link_sound' depends on axioms: [propext, Quot.sound]
+def SplitNine.Covers.{u_1} : {W : Type u_1} → (G : W → W → Prop) → [inst : DecidableRel G] → ℕ → List ℕ → Prop :=
+fun {W} G [DecidableRel G] k gs =>
+  ∀ (X : Finset W), X.card ≤ k → SplitNine.DegTwo G X → ∃ g ∈ gs, SplitNine.Fits X G k g
+SplitNine.start.{u_1} {W : Type u_1} {G : W → W → Prop} [DecidableEq W] [DecidableRel G] (loop : ∀ (x : W), ¬G x x) :
+  SplitNine.Covers G 2 [514]
+'SplitNine.start' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.advance.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} {k : ℕ} [DecidableEq W] [DecidableRel G]
+  (sym : ∀ (x y : W), G x y → G y x) (loop : ∀ (x : W), ¬G x x) (lo : 2 ≤ k) (hi : k < 9) {gs : List ℕ}
+  (prev : SplitNine.Covers G k gs) (size : X.card ≤ k + 1) (dg : SplitNine.DegTwo G X) (ne : X.Nonempty) :
+  ∃ g ∈ gs, ∃ ij ∈ SplitNine.pairs k, SplitNine.Fits X G (k + 1) (SplitNine.grow g k ij.1 ij.2)
+'SplitNine.advance' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.advance_layer.{u_1} {W : Type u_1} {G : W → W → Prop} {k : ℕ} [DecidableEq W] [DecidableRel G]
+  (sym : ∀ (x y : W), G x y → G y x) (loop : ∀ (x : W), ¬G x x) (lo : 2 ≤ k) (hi : k < 9) {gs hs : List ℕ}
+  {cs : List (List ℕ)} (next : SplitNine.layer k hs gs cs = true) (h0 : hs ≠ []) (prev : SplitNine.Covers G k gs) :
+  SplitNine.Covers G (k + 1) hs
+'SplitNine.advance_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.terminal_sound.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} {g : ℕ} [DecidableEq W] {c : ℕ}
+  (sym : ∀ (x y : W), G x y → G y x) (e : SplitNine.Fits X G 9 g) (ok : SplitNine.terminal g c = true) :
+  SplitNine.Split X G ∨
+    SplitNine.Fits X G 9 SplitNine.A ∨ SplitNine.Fits X G 9 SplitNine.B ∨ SplitNine.Fits X G 9 SplitNine.C
+'SplitNine.terminal_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.finish.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} [DecidableEq W] [DecidableRel G]
+  (sym : ∀ (x y : W), G x y → G y x) (loop : ∀ (x : W), ¬G x x) {gs : List ℕ} (prev : SplitNine.Covers G 8 gs)
+  (done : SplitNine.Ready gs) (size : X.card ≤ 9) (dg : SplitNine.DegTwo G X) :
+  SplitNine.Split X G ∨
+    SplitNine.Fits X G 9 SplitNine.A ∨ SplitNine.Fits X G 9 SplitNine.B ∨ SplitNine.Fits X G 9 SplitNine.C
+'SplitNine.finish' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.symA (x y : SplitNine.V) : SplitNine.Adj SplitNine.A x y → SplitNine.Adj SplitNine.A y x
+'SplitNine.symA' depends on axioms: [propext]
+SplitNine.symB (x y : SplitNine.V) : SplitNine.Adj SplitNine.B x y → SplitNine.Adj SplitNine.B y x
+'SplitNine.symB' depends on axioms: [propext]
+SplitNine.symC (x y : SplitNine.V) : SplitNine.Adj SplitNine.C x y → SplitNine.Adj SplitNine.C y x
+'SplitNine.symC' depends on axioms: [propext]
+SplitNine.loopA (x : SplitNine.V) : ¬SplitNine.Adj SplitNine.A x x
+'SplitNine.loopA' depends on axioms: [propext]
+SplitNine.loopB (x : SplitNine.V) : ¬SplitNine.Adj SplitNine.B x x
+'SplitNine.loopB' depends on axioms: [propext]
+SplitNine.loopC (x : SplitNine.V) : ¬SplitNine.Adj SplitNine.C x x
+'SplitNine.loopC' depends on axioms: [propext]
+SplitNine.deg_of_earlier {g : ℕ} (small : ∀ (x : SplitNine.V), {y | y < x ∧ SplitNine.Adj g x y}.card ≤ 2)
+  (irr : ∀ (x : SplitNine.V), ¬SplitNine.Adj g x x) : SplitNine.DegTwo (SplitNine.Adj g) Finset.univ
+'SplitNine.deg_of_earlier' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.degA : SplitNine.DegTwo (SplitNine.Adj SplitNine.A) Finset.univ
+'SplitNine.degA' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.degB : SplitNine.DegTwo (SplitNine.Adj SplitNine.B) Finset.univ
+'SplitNine.degB' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.degC : SplitNine.DegTwo (SplitNine.Adj SplitNine.C) Finset.univ
+'SplitNine.degC' depends on axioms: [propext, Classical.choice, Quot.sound]
+def SplitNine.edgeCount.{u_1} : {W : Type u_1} → Finset W → (G : W → W → Prop) → [inst : DecidableRel G] → ℕ :=
+fun {W} X G [DecidableRel G] => {p ∈ X ×ˢ X | G p.1 p.2}.card / 2
+SplitNine.edgesA : SplitNine.edgeCount Finset.univ (SplitNine.Adj SplitNine.A) = 15
+'SplitNine.edgesA' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.edgesB : SplitNine.edgeCount Finset.univ (SplitNine.Adj SplitNine.B) = 15
+'SplitNine.edgesB' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.edgesC : SplitNine.edgeCount Finset.univ (SplitNine.Adj SplitNine.C) = 15
+'SplitNine.edgesC' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.matches_edges.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} {g : ℕ} [DecidableRel G]
+  (m : SplitNine.Matches X G g) : SplitNine.edgeCount X G = SplitNine.edgeCount Finset.univ (SplitNine.Adj g)
+'SplitNine.matches_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+def SplitNine.degreeFive : ℕ → ℕ :=
+fun g => {x | (Finset.filter (SplitNine.Adj g x) Finset.univ).card = 5}.card
+SplitNine.iso_degreeFive {g h : ℕ} (m : SplitNine.Iso g h) : SplitNine.degreeFive g = SplitNine.degreeFive h
+'SplitNine.iso_degreeFive' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.degreeFive_ABC :
+  SplitNine.degreeFive SplitNine.A = 2 ∧ SplitNine.degreeFive SplitNine.B = 3 ∧ SplitNine.degreeFive SplitNine.C = 1
+'SplitNine.degreeFive_ABC' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.nonisoAB : ¬SplitNine.Iso SplitNine.A SplitNine.B
+'SplitNine.nonisoAB' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.nonisoAC : ¬SplitNine.Iso SplitNine.A SplitNine.C
+'SplitNine.nonisoAC' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.nonisoBC : ¬SplitNine.Iso SplitNine.B SplitNine.C
+'SplitNine.nonisoBC' depends on axioms: [propext, Classical.choice, Quot.sound]
+def SplitNine.parentsA : SplitNine.V → Finset SplitNine.V :=
+fun x =>
+  if ↑x ≤ 0 then ∅
+  else if ↑x ≤ 1 then {0} else if ↑x ≤ 4 then {0, 1} else if ↑x ≤ 5 then {0, 2} else if ↑x ≤ 6 then {1, 2} else {3, 4}
+def SplitNine.nineParents : SplitNine.V → Finset SplitNine.V :=
+fun x =>
+  if ↑x ≤ 0 then ∅
+  else
+    if ↑x ≤ 1 then {0}
+    else
+      if ↑x ≤ 3 then {0, 1}
+      else
+        if ↑x ≤ 4 then {1, 2}
+        else if ↑x ≤ 5 then {2, 0} else if ↑x ≤ 6 then {0, 3} else if ↑x ≤ 7 then {1, 4} else {2, 5}
+def SplitNine.Nine : SplitNine.V → SplitNine.V → Prop :=
+fun i j => i ∈ SplitNine.nineParents j ∨ j ∈ SplitNine.nineParents i
+def SplitNine.parentsC : SplitNine.V → Finset SplitNine.V :=
+fun x =>
+  if ↑x ≤ 0 then ∅
+  else
+    if ↑x ≤ 1 then {0}
+    else
+      if ↑x ≤ 3 then {0, 1} else if ↑x ≤ 4 then {0, 2} else if ↑x ≤ 5 then {1, 2} else if ↑x ≤ 6 then {2, 3} else {4, 5}
+SplitNine.A_iff_parents (i j : SplitNine.V) :
+  SplitNine.Adj SplitNine.A i j ↔ i ∈ SplitNine.parentsA j ∨ j ∈ SplitNine.parentsA i
+'SplitNine.A_iff_parents' depends on axioms: [propext, Quot.sound]
+SplitNine.B_iff_nine (i j : SplitNine.V) : SplitNine.Adj SplitNine.B i j ↔ SplitNine.Nine i j
+'SplitNine.B_iff_nine' depends on axioms: [propext, Quot.sound]
+SplitNine.C_iff_parents (i j : SplitNine.V) :
+  SplitNine.Adj SplitNine.C i j ↔ i ∈ SplitNine.parentsC j ∨ j ∈ SplitNine.parentsC i
+'SplitNine.C_iff_parents' depends on axioms: [propext, Quot.sound]
+def SplitNine.TwoTreeOrder : {n : ℕ} → (H : Fin n → Fin n → Prop) → [inst : DecidableRel H] → Prop :=
+fun {n} H [DecidableRel H] =>
+  2 ≤ n ∧
+    (∀ (x y : Fin n), H x y → H y x) ∧
+      (∀ (x : Fin n), ¬H x x) ∧
+        (∀ (x y : Fin n), ↑x = 0 → ↑y = 1 → H x y) ∧
+          ∀ (x : Fin n),
+            2 ≤ ↑x → {y | y < x ∧ H x y}.card = 2 ∧ ∀ (u v : Fin n), u < x → v < x → H x u → H x v → u ≠ v → H u v
+def SplitNine.TwoTree.{u_1} : {W : Type u_1} → Finset W → (G : W → W → Prop) → [inst : DecidableRel G] → Prop :=
+fun {W} X G [DecidableRel G] =>
+  ∃ n f,
+    Function.Injective f ∧
+      (∀ (i : Fin n), f i ∈ X) ∧ (∀ x ∈ X, ∃ i, f i = x) ∧ SplitNine.TwoTreeOrder fun i j => G (f i) (f j)
+SplitNine.orderB : SplitNine.TwoTreeOrder (SplitNine.Adj SplitNine.B)
+'SplitNine.orderB' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.matchesB_twoTree.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} [DecidableRel G]
+  (m : SplitNine.Matches X G SplitNine.B) : SplitNine.TwoTree X G
+'SplitNine.matchesB_twoTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.square_excludes_twoTree.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} [DecidableRel G] {x y z w : W}
+  (hx : x ∈ X) (hy : y ∈ X) (hz : z ∈ X) (hw : w ∈ X) (xz : x ≠ z) (yw : y ≠ w) (xy : G x y) (yz : G y z) (zw : G z w)
+  (wx : G w x) (noXZ : ¬G x z) (noYW : ¬G y w) : ¬SplitNine.TwoTree X G
+'SplitNine.square_excludes_twoTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.matches_square.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} {g : ℕ} [DecidableRel G]
+  (m : SplitNine.Matches X G g) (a b c d : SplitNine.V)
+  (sq :
+    a ≠ c ∧
+      b ≠ d ∧
+        SplitNine.Adj g a b ∧
+          SplitNine.Adj g b c ∧
+            SplitNine.Adj g c d ∧ SplitNine.Adj g d a ∧ ¬SplitNine.Adj g a c ∧ ¬SplitNine.Adj g b d) :
+  ¬SplitNine.TwoTree X G
+'SplitNine.matches_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.matchesA_not_twoTree.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} [DecidableRel G]
+  (m : SplitNine.Matches X G SplitNine.A) : ¬SplitNine.TwoTree X G
+'SplitNine.matchesA_not_twoTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.matchesC_not_twoTree.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} [DecidableRel G]
+  (m : SplitNine.Matches X G SplitNine.C) : ¬SplitNine.TwoTree X G
+'SplitNine.matchesC_not_twoTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.twoTree_iff_B.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} [DecidableRel G]
+  (m : SplitNine.Matches X G SplitNine.A ∨ SplitNine.Matches X G SplitNine.B ∨ SplitNine.Matches X G SplitNine.C) :
+  SplitNine.TwoTree X G ↔ SplitNine.Matches X G SplitNine.B
+'SplitNine.twoTree_iff_B' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.same_carrier_iso.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} {g h : ℕ}
+  (mg : SplitNine.Matches X G g) (mh : SplitNine.Matches X G h) : SplitNine.Iso g h
+'SplitNine.same_carrier_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.unique_match.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop}
+  (m : SplitNine.Matches X G SplitNine.A ∨ SplitNine.Matches X G SplitNine.B ∨ SplitNine.Matches X G SplitNine.C) :
+  ∃! g, (g = SplitNine.A ∨ g = SplitNine.B ∨ g = SplitNine.C) ∧ SplitNine.Matches X G g
+'SplitNine.unique_match' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.fifteen_edges.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} [DecidableRel G]
+  (m : SplitNine.Matches X G SplitNine.A ∨ SplitNine.Matches X G SplitNine.B ∨ SplitNine.Matches X G SplitNine.C) :
+  SplitNine.edgeCount X G = 15
+'SplitNine.fifteen_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+def SplitNine.Drop.{u_1} : {W : Type u_1} → (W → W → Prop) → W → W → W → W → Prop :=
+fun {W} G a b x y => G x y ∧ ¬(x = a ∧ y = b) ∧ ¬(x = b ∧ y = a)
+def SplitNine.Critical.{u_1} : {W : Type u_1} → [inst : DecidableEq W] → Finset W → (W → W → Prop) → Prop :=
+fun {W} [DecidableEq W] X G => ∀ a ∈ X, ∀ b ∈ X, G a b → SplitNine.Split X (SplitNine.Drop G a b)
+def SplitNine.checkDrops : ℕ → List ℕ → Bool :=
+fun g cs =>
+  SplitNine.aligned (fun p c => !g.testBit (9 * p.1 + p.2) || SplitNine.positive (g ^^^ SplitNine.edge p.1 p.2) c)
+    (SplitNine.pairs 9) cs
+SplitNine.checkDrops_sound {g : ℕ} {cs : List ℕ}
+  (sym : ∀ (x y : SplitNine.V), SplitNine.Adj g x y → SplitNine.Adj g y x)
+  (loop : ∀ (x : SplitNine.V), ¬SplitNine.Adj g x x) (ok : SplitNine.checkDrops g cs = true) :
+  SplitNine.Critical Finset.univ (SplitNine.Adj g)
+'SplitNine.checkDrops_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.criticalA : SplitNine.Critical Finset.univ (SplitNine.Adj SplitNine.A)
+'SplitNine.criticalA' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.criticalB : SplitNine.Critical Finset.univ (SplitNine.Adj SplitNine.B)
+'SplitNine.criticalB' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.criticalC : SplitNine.Critical Finset.univ (SplitNine.Adj SplitNine.C)
+'SplitNine.criticalC' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.rigid.{u_1} {W : Type u_1} [DecidableEq W] {X : Finset W} {G : W → W → Prop} {g : ℕ}
+  (sym : ∀ (x y : W), G x y → G y x) (bad : ¬SplitNine.Split X G)
+  (crit : SplitNine.Critical Finset.univ (SplitNine.Adj g)) (full : ∀ (i : SplitNine.V), ∃ j, SplitNine.Adj g i j)
+  (f : W → SplitNine.V) (inj : Set.InjOn f ↑X) (pres : ∀ x ∈ X, ∀ y ∈ X, G x y → SplitNine.Adj g (f x) (f y)) :
+  (∀ (i : SplitNine.V), ∃ x ∈ X, f x = i) ∧ ∀ x ∈ X, ∀ y ∈ X, G x y ↔ SplitNine.Adj g (f x) (f y)
+'SplitNine.rigid' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.critical_match.{u_1} {W : Type u_1} [DecidableEq W] {X : Finset W} {G : W → W → Prop} {g : ℕ}
+  (sym : ∀ (x y : W), G x y → G y x) (bad : ¬SplitNine.Split X G) (fit : SplitNine.Fits X G 9 g)
+  (crit : SplitNine.Critical Finset.univ (SplitNine.Adj g)) (full : ∀ (i : SplitNine.V), ∃ j, SplitNine.Adj g i j) :
+  SplitNine.Matches X G g
+'SplitNine.critical_match' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.matches_critical.{u_1} {W : Type u_1} [DecidableEq W] {X : Finset W} {G : W → W → Prop} {g : ℕ}
+  (m : SplitNine.Matches X G g) (crit : SplitNine.Critical Finset.univ (SplitNine.Adj g)) : SplitNine.Critical X G
+'SplitNine.matches_critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.strict_subgraph.{u_1} {W : Type u_1} [DecidableEq W] {X : Finset W} {G H : W → W → Prop}
+  (crit : SplitNine.Critical X G) (sym : ∀ (x y : W), H x y → H y x) (sub : ∀ x ∈ X, ∀ y ∈ X, H x y → G x y)
+  (miss : ∃ x ∈ X, ∃ y ∈ X, G x y ∧ ¬H x y) : SplitNine.Split X H
+'SplitNine.strict_subgraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.matches_size.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} {g : ℕ} (m : SplitNine.Matches X G g) :
+  X.card = 9
+'SplitNine.matches_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.matched_bad.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} [DecidableEq W]
+  (m : SplitNine.Matches X G SplitNine.A ∨ SplitNine.Matches X G SplitNine.B ∨ SplitNine.Matches X G SplitNine.C) :
+  ¬SplitNine.Split X G
+'SplitNine.matched_bad' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.covered.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} [DecidableEq W] [DecidableRel G]
+  (sym : ∀ (x y : W), G x y → G y x) (loop : ∀ (x : W), ¬G x x) (dg : SplitNine.DegTwo G X) (size : X.card ≤ 9) :
+  SplitNine.Split X G ∨
+    SplitNine.Fits X G 9 SplitNine.A ∨ SplitNine.Fits X G 9 SplitNine.B ∨ SplitNine.Fits X G 9 SplitNine.C
+'SplitNine.covered' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.classification.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} [DecidableEq W] [DecidableRel G]
+  (sym : ∀ (x y : W), G x y → G y x) (loop : ∀ (x : W), ¬G x x) (dg : SplitNine.DegTwo G X) (size : X.card ≤ 9) :
+  ¬SplitNine.Split X G ↔
+    SplitNine.Matches X G SplitNine.A ∨ SplitNine.Matches X G SplitNine.B ∨ SplitNine.Matches X G SplitNine.C
+'SplitNine.classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.through_eight.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} [DecidableEq W] [DecidableRel G]
+  (sym : ∀ (x y : W), G x y → G y x) (loop : ∀ (x : W), ¬G x x) (dg : SplitNine.DegTwo G X) (size : X.card ≤ 8) :
+  SplitNine.Split X G
+'SplitNine.through_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.sharp_order.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} [DecidableEq W] [DecidableRel G]
+  (sym : ∀ (x y : W), G x y → G y x) (loop : ∀ (x : W), ¬G x x) (dg : SplitNine.DegTwo G X)
+  (bad : ¬SplitNine.Split X G) : 9 ≤ X.card
+'SplitNine.sharp_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.nine_structure.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} [DecidableEq W] [DecidableRel G]
+  (sym : ∀ (x y : W), G x y → G y x) (loop : ∀ (x : W), ¬G x x) (dg : SplitNine.DegTwo G X) (size : X.card ≤ 9)
+  (bad : ¬SplitNine.Split X G) :
+  X.card = 9 ∧
+    SplitNine.edgeCount X G = 15 ∧
+      SplitNine.Critical X G ∧
+        (SplitNine.TwoTree X G ↔ SplitNine.Matches X G SplitNine.B) ∧
+          ∃! t, (t = SplitNine.A ∨ t = SplitNine.B ∨ t = SplitNine.C) ∧ SplitNine.Matches X G t
+'SplitNine.nine_structure' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.truncated_classification.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} [DecidableEq W]
+  [DecidableRel G] (sym : ∀ (x y : W), G x y → G y x) (loop : ∀ (x : W), ¬G x x) (dg : SplitNine.DegTwo G X)
+  (size : X.card ≤ 9) (k b : ℕ) :
+  ¬SplitNine.Truncated X G k b ↔
+    3 ≤ b ∧
+      (4 ≤ k ∧ SplitNine.Matches X G SplitNine.A ∨
+        3 ≤ k ∧ SplitNine.Matches X G SplitNine.B ∨ 5 ≤ k ∧ SplitNine.Matches X G SplitNine.C)
+'SplitNine.truncated_classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.short_cycles_suffice.{u_1} {W : Type u_1} {X : Finset W} {G : W → W → Prop} [DecidableEq W] [DecidableRel G]
+  (sym : ∀ (x y : W), G x y → G y x) (loop : ∀ (x : W), ¬G x x) (dg : SplitNine.DegTwo G X) (size : X.card ≤ 9) :
+  SplitNine.Split X G ↔ SplitNine.Truncated X G 5 3
+'SplitNine.short_cycles_suffice' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.attained :
+  Finset.univ.card = 9 ∧
+    (∀ (i j : SplitNine.V), SplitNine.Adj SplitNine.B i j → SplitNine.Adj SplitNine.B j i) ∧
+      (∀ (i : SplitNine.V), ¬SplitNine.Adj SplitNine.B i i) ∧
+        SplitNine.DegTwo (SplitNine.Adj SplitNine.B) Finset.univ ∧
+          SplitNine.TwoTree Finset.univ (SplitNine.Adj SplitNine.B) ∧
+            ¬SplitNine.Split Finset.univ (SplitNine.Adj SplitNine.B)
+'SplitNine.attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[reducible] def SplitNine.Rings.Vertex : ℕ → Type :=
+fun m => Fin 3 × Fin m
+def SplitNine.Rings.x : {m : ℕ} → Fin m → SplitNine.Rings.Vertex m :=
+fun {m} i => (0, i)
+def SplitNine.Rings.p : {m : ℕ} → Fin m → SplitNine.Rings.Vertex m :=
+fun {m} i => (1, i)
+def SplitNine.Rings.r : {m : ℕ} → Fin m → SplitNine.Rings.Vertex m :=
+fun {m} i => (2, i)
+def SplitNine.Rings.nxt : {m : ℕ} → Fin m → Fin m :=
+fun {m} i => ⟨if ↑i + 1 < m then ↑i + 1 else 0, ⋯⟩
+def SplitNine.Rings.prv : {m : ℕ} → Fin m → Fin m :=
+fun {m} i => ⟨if ↑i = 0 then m - 1 else ↑i - 1, ⋯⟩
+SplitNine.Rings.prv_nxt {m : ℕ} (i : Fin m) : SplitNine.Rings.prv (SplitNine.Rings.nxt i) = i
+'SplitNine.Rings.prv_nxt' depends on axioms: [propext, Quot.sound]
+SplitNine.Rings.nxt_prv {m : ℕ} (i : Fin m) : SplitNine.Rings.nxt (SplitNine.Rings.prv i) = i
+'SplitNine.Rings.nxt_prv' depends on axioms: [propext, Quot.sound]
+SplitNine.Rings.nxt_ne {m : ℕ} (hm : 3 ≤ m) (i : Fin m) : SplitNine.Rings.nxt i ≠ i
+'SplitNine.Rings.nxt_ne' depends on axioms: [propext, Quot.sound]
+SplitNine.Rings.prv_ne {m : ℕ} (hm : 3 ≤ m) (i : Fin m) : SplitNine.Rings.prv i ≠ i
+'SplitNine.Rings.prv_ne' depends on axioms: [propext, Quot.sound]
+SplitNine.Rings.prv_ne_nxt {m : ℕ} (hm : 3 ≤ m) (i : Fin m) : SplitNine.Rings.prv i ≠ SplitNine.Rings.nxt i
+'SplitNine.Rings.prv_ne_nxt' depends on axioms: [propext, Quot.sound]
+SplitNine.Rings.nxt_nxt_ne {m : ℕ} (hm : 3 ≤ m) (i : Fin m) : SplitNine.Rings.nxt (SplitNine.Rings.nxt i) ≠ i
+'SplitNine.Rings.nxt_nxt_ne' depends on axioms: [propext, Quot.sound]
+def SplitNine.Rings.E : {m : ℕ} → SplitNine.Rings.Vertex m → SplitNine.Rings.Vertex m → Prop :=
+fun {m} a b =>
+  if ↑a.1 = 0 then
+    b = SplitNine.Rings.x (SplitNine.Rings.prv a.2) ∨
+      b = SplitNine.Rings.x (SplitNine.Rings.nxt a.2) ∨
+        b = SplitNine.Rings.p (SplitNine.Rings.prv a.2) ∨ b = SplitNine.Rings.p a.2 ∨ b = SplitNine.Rings.r a.2
+  else
+    if ↑a.1 = 1 then
+      b = SplitNine.Rings.x a.2 ∨ b = SplitNine.Rings.x (SplitNine.Rings.nxt a.2) ∨ b = SplitNine.Rings.r a.2
+    else b = SplitNine.Rings.x a.2 ∨ b = SplitNine.Rings.p a.2
+SplitNine.Rings.at_x {m : ℕ} {i : Fin m} {v : SplitNine.Rings.Vertex m} :
+  SplitNine.Rings.E (SplitNine.Rings.x i) v ↔
+    v = SplitNine.Rings.x (SplitNine.Rings.prv i) ∨
+      v = SplitNine.Rings.x (SplitNine.Rings.nxt i) ∨
+        v = SplitNine.Rings.p (SplitNine.Rings.prv i) ∨ v = SplitNine.Rings.p i ∨ v = SplitNine.Rings.r i
+'SplitNine.Rings.at_x' depends on axioms: [propext, Quot.sound]
+SplitNine.Rings.at_p {m : ℕ} {i : Fin m} {v : SplitNine.Rings.Vertex m} :
+  SplitNine.Rings.E (SplitNine.Rings.p i) v ↔
+    v = SplitNine.Rings.x i ∨ v = SplitNine.Rings.x (SplitNine.Rings.nxt i) ∨ v = SplitNine.Rings.r i
+'SplitNine.Rings.at_p' depends on axioms: [propext, Quot.sound]
+SplitNine.Rings.at_r {m : ℕ} {i : Fin m} {v : SplitNine.Rings.Vertex m} :
+  SplitNine.Rings.E (SplitNine.Rings.r i) v ↔ v = SplitNine.Rings.x i ∨ v = SplitNine.Rings.p i
+'SplitNine.Rings.at_r' depends on axioms: [propext, Quot.sound]
+SplitNine.Rings.parts {m : ℕ} (v : SplitNine.Rings.Vertex m) :
+  ∃ i, v = SplitNine.Rings.x i ∨ v = SplitNine.Rings.p i ∨ v = SplitNine.Rings.r i
+'SplitNine.Rings.parts' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.Rings.symmetric {m : ℕ} (a b : SplitNine.Rings.Vertex m) (h : SplitNine.Rings.E a b) : SplitNine.Rings.E b a
+'SplitNine.Rings.symmetric' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.Rings.loopless {m : ℕ} (hm : 3 ≤ m) (a : SplitNine.Rings.Vertex m) : ¬SplitNine.Rings.E a a
+'SplitNine.Rings.loopless' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.Rings.size (m : ℕ) : Finset.univ.card = 3 * m
+'SplitNine.Rings.size' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.Rings.degeneracy (m : ℕ) : SplitNine.DegTwo SplitNine.Rings.E Finset.univ
+'SplitNine.Rings.degeneracy' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.Rings.orbit {m : ℕ} (P : Fin m → Prop) (seed : ∃ i, P i)
+  (step : ∀ (i : Fin m), P i → P (SplitNine.Rings.nxt i)) (i : Fin m) : P i
+'SplitNine.Rings.orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.Rings.centre_circuit {m : ℕ} (hm : 3 ≤ m) {S : Finset (SplitNine.Rings.Vertex m)}
+  (allX : ∀ (i : Fin m), SplitNine.Rings.x i ∈ S) : ∃ a, SplitNine.Circuit SplitNine.Rings.E S a m
+'SplitNine.Rings.centre_circuit' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.Rings.centre_cycle {m : ℕ} (hm : 3 ≤ m) {S : Finset (SplitNine.Rings.Vertex m)}
+  (allX : ∀ (i : Fin m), SplitNine.Rings.x i ∈ S) : SplitNine.HasCycle SplitNine.Rings.E S
+'SplitNine.Rings.centre_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.Rings.force_next_of_triangles {m : ℕ} (hm : 3 ≤ m) {L : Finset (SplitNine.Rings.Vertex m)}
+  (free : ¬∃ a, SplitNine.Circuit SplitNine.Rings.E L a 3)
+  (cross :
+    ∀ z ∈ L,
+      ∀ u ∈ Finset.univ \ L,
+        ∀ v ∈ Finset.univ \ L,
+          ∀ w ∈ Finset.univ \ L,
+            SplitNine.Rings.E z u → SplitNine.Rings.E z v → SplitNine.Rings.E z w → u = v ∨ u = w ∨ v = w)
+  (i : Fin m) (left : SplitNine.Rings.x i ∈ L) : SplitNine.Rings.x (SplitNine.Rings.nxt i) ∈ L
+'SplitNine.Rings.force_next_of_triangles' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.Rings.force_next {m : ℕ} (hm : 3 ≤ m) {L : Finset (SplitNine.Rings.Vertex m)}
+  (valid : SplitNine.Valid Finset.univ SplitNine.Rings.E L) (i : Fin m) (left : SplitNine.Rings.x i ∈ L) :
+  SplitNine.Rings.x (SplitNine.Rings.nxt i) ∈ L
+'SplitNine.Rings.force_next' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.Rings.obstruction {m : ℕ} (hm : 3 ≤ m) : ¬SplitNine.Split Finset.univ SplitNine.Rings.E
+'SplitNine.Rings.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.Rings.forest {m : ℕ} {H : SplitNine.Rings.Vertex m → SplitNine.Rings.Vertex m → Prop}
+  {S : Finset (SplitNine.Rings.Vertex m)} (sym : ∀ (a b : SplitNine.Rings.Vertex m), H a b → H b a)
+  (sub : ∀ (a b : SplitNine.Rings.Vertex m), H a b → SplitNine.Rings.E a b)
+  (cut : ∃ i, SplitNine.Rings.x i ∉ S ∨ ¬H (SplitNine.Rings.x i) (SplitNine.Rings.x (SplitNine.Rings.nxt i)))
+  (apart :
+    ∀ (i : Fin m), SplitNine.Rings.x i ∈ S → SplitNine.Rings.p i ∈ S → SplitNine.Rings.x (SplitNine.Rings.nxt i) ∉ S)
+  (broken :
+    ∀ (i : Fin m),
+      SplitNine.Rings.x i ∈ S →
+        SplitNine.Rings.p i ∈ S →
+          SplitNine.Rings.r i ∈ S →
+            ¬(H (SplitNine.Rings.x i) (SplitNine.Rings.p i) ∧
+                H (SplitNine.Rings.x i) (SplitNine.Rings.r i) ∧ H (SplitNine.Rings.p i) (SplitNine.Rings.r i))) :
+  ¬SplitNine.HasCycle H S
+'SplitNine.Rings.forest' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.Rings.edge_minimal {m : ℕ} {H : SplitNine.Rings.Vertex m → SplitNine.Rings.Vertex m → Prop} (hm : 3 ≤ m)
+  (sym : ∀ (a b : SplitNine.Rings.Vertex m), H a b → H b a)
+  (sub : ∀ (a b : SplitNine.Rings.Vertex m), H a b → SplitNine.Rings.E a b)
+  (missing : ∃ a b, SplitNine.Rings.E a b ∧ ¬H a b) : SplitNine.Split Finset.univ H
+'SplitNine.Rings.edge_minimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.Rings.exact_degeneracy {m : ℕ} (hm : 3 ≤ m) :
+  SplitNine.DegTwo SplitNine.Rings.E Finset.univ ∧
+    ∃ T ⊆ Finset.univ, T.Nonempty ∧ ∀ v ∈ T, 2 ≤ (Finset.filter (SplitNine.Rings.E v) T).card
+'SplitNine.Rings.exact_degeneracy' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.Rings.three_matches_B : SplitNine.Matches Finset.univ SplitNine.Rings.E SplitNine.B
+'SplitNine.Rings.three_matches_B' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.Rings.unbounded (N : ℕ) :
+  ∃ m,
+    3 ≤ m ∧
+      N < Finset.univ.card ∧
+        (∀ (a b : SplitNine.Rings.Vertex m), SplitNine.Rings.E a b → SplitNine.Rings.E b a) ∧
+          (∀ (a : SplitNine.Rings.Vertex m), ¬SplitNine.Rings.E a a) ∧
+            SplitNine.DegTwo SplitNine.Rings.E Finset.univ ∧
+              ¬SplitNine.Split Finset.univ SplitNine.Rings.E ∧
+                ∀ (F : SplitNine.Rings.Vertex m → SplitNine.Rings.Vertex m → Prop),
+                  (∀ (a b : SplitNine.Rings.Vertex m), F a b → F b a) →
+                    (∀ (a b : SplitNine.Rings.Vertex m), F a b → SplitNine.Rings.E a b) →
+                      (∃ a b, SplitNine.Rings.E a b ∧ ¬F a b) → SplitNine.Split Finset.univ F
+'SplitNine.Rings.unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.Rings.through_centres {m : ℕ} {S : Finset (SplitNine.Rings.Vertex m)}
+  (sep : ∀ (i : Fin m), SplitNine.Rings.x i ∈ S → SplitNine.Rings.p i ∉ S) {n : ℕ} {a : ℕ → SplitNine.Rings.Vertex m}
+  (cy : SplitNine.Circuit SplitNine.Rings.E S a n) (i : Fin m) : SplitNine.Rings.x i ∈ Finset.image a (Finset.range n)
+'SplitNine.Rings.through_centres' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.Rings.long_of_separated {m k : ℕ} {S : Finset (SplitNine.Rings.Vertex m)}
+  (sep : ∀ (i : Fin m), SplitNine.Rings.x i ∈ S → SplitNine.Rings.p i ∉ S) (lt : k < m) :
+  SplitNine.LongCycles SplitNine.Rings.E S k
+'SplitNine.Rings.long_of_separated' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.Rings.spectrum {m : ℕ} (hm : 3 ≤ m) (k b : ℕ) :
+  SplitNine.Truncated Finset.univ SplitNine.Rings.E k b ↔ k < m ∨ b < m
+'SplitNine.Rings.spectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.Rings.no_uniform_cutoff (k b : ℕ) :
+  ∃ m,
+    3 ≤ m ∧
+      k < m ∧
+        b < m ∧
+          (∀ (u v : SplitNine.Rings.Vertex m), SplitNine.Rings.E u v → SplitNine.Rings.E v u) ∧
+            (∀ (u : SplitNine.Rings.Vertex m), ¬SplitNine.Rings.E u u) ∧
+              SplitNine.DegTwo SplitNine.Rings.E Finset.univ ∧
+                SplitNine.Truncated Finset.univ SplitNine.Rings.E k b ∧ ¬SplitNine.Split Finset.univ SplitNine.Rings.E
+'SplitNine.Rings.no_uniform_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+SplitNine.Rings.proper {m : ℕ} (hm : 3 ≤ m) {Y : Finset (SplitNine.Rings.Vertex m)} (small : Y.card < 3 * m) :
+  SplitNine.Split Y SplitNine.Rings.E
+'SplitNine.Rings.proper' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[reducible] def SplitNine.Pattern : Type :=
+(n : ℕ) × Bool × (Fin n → Fin n → Prop)
+def SplitNine.Occurs.{u_1} : {W : Type u_1} → SplitNine.Pattern → Finset W → (W → W → Prop) → Prop :=
+fun {W} P X G =>
+  ∃ f,
+    Function.Injective f ∧
+      (∀ (i : Fin P.fst), f i ∈ X) ∧
+        (∀ (i j : Fin P.fst), P.snd.2 i j → G (f i) (f j)) ∧
+          (P.snd.1 = true → ∀ (i j : Fin P.fst), G (f i) (f j) → P.snd.2 i j)
+def SplitNine.Characterizes : List SplitNine.Pattern → Prop :=
+fun ps =>
+  ∀ (W : Type) [inst : DecidableEq W] (X : Finset W) (G : W → W → Prop) [inst_1 : DecidableRel G],
+    (∀ (a b : W), G a b → G b a) →
+      (∀ (a : W), ¬G a a) → SplitNine.DegTwo G X → (¬SplitNine.Split X G ↔ ∃ P ∈ ps, SplitNine.Occurs P X G)
+SplitNine.no_finite_list (ps : List SplitNine.Pattern) : ¬SplitNine.Characterizes ps
+'SplitNine.no_finite_list' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS individual statement and axiom checks
+lean -j1 -DwarningAsError=true --run Replay.lean
+Module SplitNine.Base (13 entries)
+Module SplitNine.Checks (18 entries)
+Module SplitNine.Peeling (34 entries)
+Module SplitNine.Negative (57 entries)
+Module SplitNine.Cover (28 entries)
+Module SplitNine.Data (125 entries)
+Module SplitNine.Structure (49 entries)
+Module SplitNine.Deletion (25 entries)
+Module SplitNine.Results (22 entries)
+Module SplitNine.Rings (91 entries)
+Module SplitNine.Forbidden (10 entries)
+Module SplitNine.RingSpectrum (10 entries)
+Module SplitNine (0 entries)
+Start replay over #[Init, Mathlib.Data.Finset.Max, Mathlib.Data.Fintype.EquivFin, Mathlib.Data.Fintype.Powerset, Mathlib.Data.Finset.Fin, Mathlib.Tactic.FinCases, Mathlib.Data.Finset.Prod, Mathlib.Data.Fintype.Prod]
+PASS transitive axioms after replay #[propext, Quot.sound, Classical.choice]
+PASS kernel replay 13 modules 482 declarations 374 theorems 0 identical repeats
+SHA256 inputs
+3460ca5dcb1003b87477876a5fe700d8c454679c07ba2a33daab68c95640072e  SplitNine/Base.lean
+beb8f25dc9f166524b5355bfa8bccbfd6fc3dda803a4296689bd770254de1ad4  SplitNine/Checks.lean
+5172d32e1e01f725a0a4a0d7db9739d0eca5e25a3749126ccd29fc2fffbb372c  SplitNine/Data.lean
+7542dec3b276458f6537a324abba39322b1cbd857edc693c5d45c76d93d975f4  SplitNine/Peeling.lean
+bbc25b12719eac512108c9ab074b08edd0954a8207071fdced6f4fd8bbd912e3  SplitNine/Negative.lean
+2d3e4e8660530991c96e1492f962c9ea01fca7d32d01e579038aba0de3946bc7  SplitNine/Cover.lean
+39a5b30bf32e91147f00ef1356bc7ef078caa5c8b753a98bd0b779a756c89e36  SplitNine/Structure.lean
+23c627071ce0a8e81802016407884cf5dd6243f55796ec5f92bd6a5edc1f14b4  SplitNine/Deletion.lean
+c43d21a125e25324e88debada64ea2157dda61aefdef3a098571c429485e20fd  SplitNine/Results.lean
+eddc6a7973259266a3a46af23258da4027842c587b2b96a5bf8e5b5a3f852613  SplitNine/Rings.lean
+64fbdb141e2260fc2beefec6f3a4044fc2d54a27028fd139786b598c1e5875ba  SplitNine/RingSpectrum.lean
+d5aebdcc1102ea361a5fe3b7e74ca7348676af4da62804fe850d23424bd1cd10  SplitNine/Forbidden.lean
+60c095a0f089ef5ae29894de9b1cb08f16a778ceac91eb2d45b83c987b83ac7c  SplitNine.lean
+b45c54b413ad2bf91558a53b638a28091e9eed0066c972934f93d5b883a7bd4a  Audit.lean
+68a153d12022b4acdb581ead2cbeea8e4599909a5e289d463f630b7c54a6a1d3  Replay.lean
+2f39d3419fe766f4669cb278d1e93a2beb9f9a96d9eab5d16aa5355aaa850e5d  verify.py
+ec478c9977fd7dd010103569242116d1f8812dc3a68bed661ffd87547d189419  generate.py
+55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea  lean-toolchain
+e45b8a6564f202a5c4366192a467d17f50052a1d064d8aff2af041af0ba296e9  lakefile.toml
+ba120d5cbec3d181385f0ce705414b0987624d6bd5c2f7ef52af25616a3de2a2  lake-manifest.json
+PASS all checks
